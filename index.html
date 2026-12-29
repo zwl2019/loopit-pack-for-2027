@@ -1,0 +1,1785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>PACK FOR 2027</title>
+  <style>
+    :root {
+      --cream: #fcf6e8;
+      --ink: #241911;
+      --leather: #6b3b21;
+      --brass: #e4b14a;
+      --coral: #e05745;
+      --teal: #1d8a7e;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden; -webkit-touch-callout: none;
+      background: #1b120c;
+      font-family: "Trebuchet MS", "Avenir Next", -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none; overscroll-behavior: none;
+    }
+    #stage { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+
+    /* Bespoke Perforated Airport Boarding-Pass Stub Header UI */
+    #hud {
+      position: fixed; inset: 0; pointer-events: none; z-index: 10;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: calc(env(safe-area-inset-top, 0px) + 8px) 10px calc(env(safe-area-inset-bottom, 0px) + 12px);
+    }
+    .boarding-stub {
+      pointer-events: auto;
+      display: flex; align-items: stretch; justify-content: space-between;
+      background: var(--cream);
+      color: var(--ink);
+      border-radius: 12px;
+      border: 2px solid #d4bf98;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.52);
+      overflow: hidden;
+      position: relative;
+    }
+    .stub-left {
+      flex: 1; padding: 8px 12px;
+      display: flex; flex-direction: column; justify-content: center;
+      border-right: 2px dashed #cbb389;
+    }
+    .stub-kicker {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 10px; font-weight: 900; letter-spacing: 1.4px; color: var(--coral);
+      text-transform: uppercase;
+    }
+    .stub-route {
+      font-size: 18px; font-weight: 900; letter-spacing: 0.5px; color: var(--ink);
+      display: flex; align-items: center; gap: 8px; margin-top: 1px;
+    }
+    .stub-sub {
+      font-size: 11px; font-weight: 700; color: #6e5946; margin-top: 2px;
+    }
+    .stub-right {
+      padding: 6px 10px; display: flex; align-items: center; gap: 8px;
+      background: #f3e7ce;
+    }
+    .trunk-badge {
+      text-align: right;
+    }
+    .trunk-stage {
+      font-size: 10px; font-weight: 900; letter-spacing: 1px; color: var(--teal);
+      text-transform: uppercase;
+    }
+    .trunk-wonders {
+      font-size: 16px; font-weight: 900; color: var(--ink);
+    }
+    .stamp-btn {
+      width: 44px; height: 44px; min-width: 44px; min-height: 44px;
+      border-radius: 10px; border: 2px solid #bfa373;
+      background: #fffaf0; color: var(--ink);
+      font-size: 18px; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .stamp-btn:active { transform: scale(0.93); }
+
+    /* Wonder Merge Recipe Strip */
+    .recipe-strip {
+      margin-top: 7px; align-self: center;
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center;
+      background: rgba(31, 20, 13, 0.86);
+      border: 1.5px solid rgba(228, 177, 74, 0.55);
+      border-radius: 8px; padding: 5px 12px;
+      color: #f8e8c8; font-size: 11px; font-weight: 800; letter-spacing: 0.4px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.45);
+    }
+    .rec-pill {
+      padding: 2px 7px; border-radius: 5px;
+      background: rgba(228, 177, 74, 0.16); color: #ffd97d;
+    }
+
+    /* Bottom Action Footer */
+    .bottom-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      pointer-events: none;
+    }
+    .tray-hint {
+      background: rgba(28, 18, 12, 0.88);
+      border: 1.5px solid rgba(228, 177, 74, 0.5);
+      color: #f9ebd2; padding: 7px 12px; border-radius: 10px;
+      font-size: 10px; font-weight: 800; letter-spacing: 0.35px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+      opacity: 0; transition: opacity 0.28s ease;
+    }
+    .tray-hint.show { opacity: 1; }
+    #sealBtn {
+      pointer-events: auto;
+      min-height: 46px; padding: 0 16px;
+      border-radius: 10px; border: 2px solid #fff2c6;
+      background: linear-gradient(180deg, #f3c45a, #c98a22);
+      color: #231405; font-size: 12px; font-weight: 900; letter-spacing: 1px;
+      text-transform: uppercase; cursor: pointer;
+      box-shadow: 0 8px 22px rgba(228,177,74,0.45);
+      display: none;
+    }
+    #sealBtn.ready { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* Non-blocking Floating First-Touch Coach (360px Safe & Never Blocks Trunk) */
+    #coach {
+      position: fixed; left: 50%; bottom: calc(env(safe-area-inset-bottom, 0px) + 12px);
+      transform: translateX(-50%);
+      background: rgba(32, 20, 12, 0.94);
+      border: 2px solid var(--brass);
+      border-radius: 12px;
+      padding: 6px 12px; text-align: center;
+      color: #fff3d6; font-size: 10.5px; font-weight: 800; letter-spacing: 0.3px; line-height: 1.3;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.65);
+      pointer-events: none; z-index: 14;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      width: max-content; max-width: 92vw;
+    }
+    #coach.hide { opacity: 0; transform: translateX(-50%) translateY(12px); }
+
+    #toast {
+      position: fixed; left: 50%; top: 22%;
+      transform: translate(-50%, -50%) scale(0.85);
+      background: #23150b; border: 2px solid #ffd875;
+      color: #ffe8a3; padding: 7px 15px; border-radius: 10px;
+      font-size: 14px; font-weight: 900; letter-spacing: 0.8px; text-align: center;
+      width: max-content; max-width: 90vw;
+      pointer-events: none; opacity: 0; z-index: 16;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.6);
+      transition: opacity 0.2s, transform 0.22s cubic-bezier(.2,1.4,.4,1);
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+
+    /* Personalized 2027 First-Class Boarding Pass Modal */
+    #modal {
+      position: fixed; inset: 0; z-index: 30;
+      background: rgba(16, 10, 6, 0.86);
+      display: none; align-items: center; justify-content: center;
+      padding: 18px;
+    }
+    #modal.open { display: flex; }
+    .pass-card {
+      width: 100%; max-width: 360px;
+      background: var(--cream); color: var(--ink);
+      border-radius: 16px; border: 3px solid #cbb082;
+      box-shadow: 0 26px 65px rgba(0,0,0,0.82);
+      overflow: hidden;
+    }
+    .pass-top {
+      background: linear-gradient(135deg, #2a1a10, #4e2d18);
+      color: #ffe9b8; padding: 16px 18px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .pass-top h2 { margin: 2px 0 0; font-size: 22px; letter-spacing: 1px; }
+    .pass-top small { font-size: 10px; letter-spacing: 2px; color: #f0be59; font-weight: 800; }
+    .pass-body { padding: 18px; }
+    .dest-banner {
+      background: #f2e5ca; border: 1.5px dashed #b99964;
+      border-radius: 10px; padding: 12px; margin-bottom: 14px; text-align: center;
+    }
+    .dest-banner b { display: block; font-size: 18px; color: var(--coral); margin-bottom: 4px; }
+    .dest-banner p { margin: 0; font-size: 12.5px; line-height: 1.42; color: #4c3928; font-weight: 700; }
+    .pass-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 16px;
+      text-align: center;
+    }
+    .pg-box {
+      background: #fffdf8; border: 1.5px solid #dec9a4; border-radius: 8px; padding: 8px 4px;
+    }
+    .pg-box b { display: block; font-size: 17px; color: var(--ink); }
+    .pg-box span { font-size: 10px; font-weight: 800; color: #7c654d; text-transform: uppercase; }
+    .barcode {
+      height: 26px; margin-bottom: 14px; opacity: 0.75;
+      background: repeating-linear-gradient(90deg, #241911 0 3px, transparent 3px 6px, #241911 6px 7px, transparent 7px 11px);
+    }
+    #dragChip {
+      position: fixed; left: 0; top: 0; transform: translate(-50%, -145%);
+      background: #23150b; border: 2px solid #ffd875; color: #fff3d1;
+      padding: 5px 11px; border-radius: 9px; font-size: 11px; font-weight: 900;
+      pointer-events: none; z-index: 18; display: none; white-space: nowrap;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.55);
+    }
+    .pass-actions { display: flex; gap: 8px; }
+    #shareBtn {
+      flex: 0 0 34%; min-height: 50px; border: 2px solid #b99964; border-radius: 10px;
+      background: #f2e5ca; color: var(--ink); font-size: 13px; font-weight: 900; cursor: pointer;
+    }
+    #againBtn {
+      flex: 1; min-height: 50px; border: none; border-radius: 10px;
+      background: linear-gradient(180deg, #e7644f, #bd3d2a);
+      color: #fff; font-size: 15px; font-weight: 900; letter-spacing: 1.6px;
+      text-transform: uppercase; cursor: pointer;
+      box-shadow: 0 8px 20px rgba(189,61,42,0.4);
+    }
+    #againBtn:active { transform: scale(0.97); }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <div id="hud">
+    <div>
+      <div class="boarding-stub">
+        <div class="stub-left">
+          <div class="stub-kicker" id="bestStub">FLIGHT LP-2027 &bull; GATE A1</div>
+          <div class="stub-route">2026 &#9992; 2027 EXPRESS</div>
+          <div class="stub-sub" id="questSub">Trunk 1/3: Pair Keepsakes &rarr; Merge 2 Souvenirs to Crown Shelf Wonders!</div>
+        </div>
+        <div class="stub-right">
+          <div class="trunk-badge">
+            <div class="trunk-stage" id="stageTag">TRUNK 1/3</div>
+            <div class="trunk-wonders" id="scoreTag">0 PTS</div>
+          </div>
+          <button class="stamp-btn" id="muteBtn" aria-label="Toggle Sound">&#128266;</button>
+        </div>
+      </div>
+
+      <div style="display:flex;justify-content:center;">
+        <div class="recipe-strip">
+          <span class="rec-pill">📷+🎫 / 🎧+💿 / 👟+🏆 = 🥈Souvenir</span>
+          <span class="rec-pill">🥈+🥈 = 🏆Shelf Wonder</span>
+          <span class="rec-pill" id="wildMeter">💥0/3 Rocks = ★Wild</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="bottom-bar">
+      <div class="tray-hint" id="trayHint">TAP ROCKS, ☕MUG (2X) OR 🔔BELL (REROLL) &bull; DRAG ITEMS TO TRUNK</div>
+      <button id="sealBtn">SEAL 2027 TRUNK &#10003;</button>
+    </div>
+  </div>
+
+  <div id="dragChip">📷 POLAROID CAMERA</div>
+  <div id="coach">TAP 2026 ROCKS · DRAG &amp; PAIR KEEPSAKES → 2027 WONDERS!</div>
+  <div id="toast">GOLDEN WONDER UNLOCKED!</div>
+
+  <div id="modal">
+    <div class="pass-card">
+      <div class="pass-top">
+        <div>
+          <small id="passKicker">FIRST CLASS BOARDING PASS</small>
+          <h2 id="passTitle">2027 WORLD EXPLORER</h2>
+        </div>
+        <div style="font-size:28px;">&#9992;</div>
+      </div>
+      <div class="pass-body">
+        <div class="dest-banner">
+          <b id="passDest">DESTINATION: RADIANT 2027</b>
+          <p id="passDesc">You shattered 2026 stress and packed glowing wonders for the year ahead!</p>
+        </div>
+        <div class="pass-grid">
+          <div class="pg-box"><b id="stPts">0</b><span>Score</span></div>
+          <div class="pg-box"><b id="stWonders">0</b><span>2027 Wonders</span></div>
+          <div class="pg-box"><b id="stRocks">0</b><span>2026 Smashed</span></div>
+        </div>
+        <div class="barcode"></div>
+        <div class="pass-actions">
+          <button id="shareBtn">SHARE</button>
+          <button id="againBtn">PLAY AGAIN</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+    import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+
+const safeLSGet = (k, d = '') => { try { return localStorage.getItem(k) ?? d; } catch { return d; } };
+const safeLSSet = (k, v) => { try { localStorage.setItem(k, String(v)); } catch {} };
+const safeVibrate = (p) => { if (interacted) try { navigator.vibrate?.(p); } catch {} };
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+
+    const canvas = document.getElementById('stage');
+    const bestStubEl = document.getElementById('bestStub');
+    const wildMeterEl = document.getElementById('wildMeter');
+    const dragChipEl = document.getElementById('dragChip');
+    const questSubEl = document.getElementById('questSub');
+    const stageTagEl = document.getElementById('stageTag');
+    const scoreTagEl = document.getElementById('scoreTag');
+    const trayHintEl = document.getElementById('trayHint');
+    const sealBtn = document.getElementById('sealBtn');
+    const coachEl = document.getElementById('coach');
+    const toastEl = document.getElementById('toast');
+    const muteBtn = document.getElementById('muteBtn');
+    const modalEl = document.getElementById('modal');
+    const shareBtn = document.getElementById('shareBtn');
+    const againBtn = document.getElementById('againBtn');
+
+    // --- Cozy Lo-Fi Acoustic & Foley WebAudio Synth ---
+    let audioCtx = null;
+    let muted = false;
+    function ensureAudio() {
+      if (muted) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+    function playNote(freq, dur = 0.14, type = 'triangle', vol = 0.14, slide = null) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, t);
+      if (slide) osc.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      g.gain.setValueAtTime(vol, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(g);
+      g.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur);
+    }
+    function sfxPick() { playNote(420, 0.08, 'sine', 0.13, 580); }
+    function sfxPlace() { playNote(310, 0.11, 'triangle', 0.15, 220); }
+    function sfxSmash() {
+      playNote(150, 0.16, 'sawtooth', 0.17, 55);
+      playNote(740, 0.12, 'triangle', 0.11, 1120);
+    }
+    function sfxWonder() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playNote(f, 0.24, 'triangle', 0.16), i * 60);
+      });
+    }
+    function sfxTrunkUpgrade() {
+      [392.0, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playNote(f, 0.28, 'sine', 0.17), i * 65);
+      });
+    }
+
+    muteBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      muted = !muted;
+      muteBtn.innerHTML = muted ? '&#128263;' : '&#128266;';
+      if (!muted) ensureAudio();
+    });
+
+    // --- Procedural 512px Walnut Desk, Tartan Trunk Lining & Stitched Leather Textures ---
+    function makeWalnutTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#3a2214';
+      ctx.fillRect(0, 0, 512, 512);
+      for (let y = 0; y < 512; y += 3) {
+        ctx.fillStyle = y % 6 === 0 ? 'rgba(88, 52, 29, 0.42)' : 'rgba(28, 15, 8, 0.35)';
+        ctx.fillRect(0, y, 512, 2);
+      }
+      ctx.strokeStyle = 'rgba(20, 10, 5, 0.35)';
+      ctx.lineWidth = 2;
+      for (let i = 0; i < 28; i++) {
+        ctx.beginPath();
+        ctx.moveTo(0, i * 19);
+        ctx.bezierCurveTo(170, i * 19 + 14, 340, i * 19 - 14, 512, i * 19 + 4);
+        ctx.stroke();
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function makePlaidLiningTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#f3e5c8';
+      ctx.fillRect(0, 0, 512, 512);
+      // Warm heritage tartan stripes
+      ctx.fillStyle = 'rgba(198, 72, 52, 0.18)';
+      for (let i = 0; i < 512; i += 64) {
+        ctx.fillRect(i, 0, 18, 512);
+        ctx.fillRect(0, i, 512, 18);
+      }
+      ctx.fillStyle = 'rgba(34, 118, 106, 0.16)';
+      for (let i = 32; i < 512; i += 64) {
+        ctx.fillRect(i, 0, 8, 512);
+        ctx.fillRect(0, i, 512, 8);
+      }
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    function makeClockFaceTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#18120e';
+      ctx.fillRect(0, 0, 256, 128);
+      ctx.strokeStyle = '#e4b14a';
+      ctx.lineWidth = 6;
+      ctx.strokeRect(4, 4, 248, 120);
+      ctx.fillStyle = '#ffd984';
+      ctx.font = 'bold 58px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('23:59', 128, 66);
+      const t = new THREE.CanvasTexture(c);
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+
+    // --- Three.js Renderer, Scene & Cozy Warm Lamp Lighting ---
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#19110b');
+    scene.fog = new THREE.FogExp2('#19110b', 0.025);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+
+    // Angled 3D Tabletop Diorama Camera
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 80);
+    camera.position.set(0, -8.8, 15.6);
+    camera.lookAt(0, -0.5, 0);
+
+    const hemi = new THREE.HemisphereLight('#ffe5bd', '#2d1c12', 0.85);
+    scene.add(hemi);
+
+    const deskLampSpot = new THREE.SpotLight('#ffcf86', 48, 32, Math.PI * 0.34, 0.55, 1.35);
+    deskLampSpot.position.set(-4.6, 5.2, 8.8);
+    deskLampSpot.castShadow = true;
+    deskLampSpot.shadow.mapSize.set(1024, 1024);
+    scene.add(deskLampSpot);
+
+    const fillRim = new THREE.DirectionalLight('#9ec7ff', 0.65);
+    fillRim.position.set(6, -5, 9);
+    scene.add(fillRim);
+
+    // --- Lo-Fi Midnight Study Diorama Props ---
+    const deskMesh = new THREE.Mesh(
+      new THREE.PlaneGeometry(28, 28),
+      new THREE.MeshStandardMaterial({ map: makeWalnutTexture(), roughness: 0.62, metalness: 0.08 })
+    );
+    deskMesh.position.z = -0.35;
+    deskMesh.receiveShadow = true;
+    scene.add(deskMesh);
+
+    const brassMat = new THREE.MeshStandardMaterial({ color: '#ebb652', metalness: 0.86, roughness: 0.2 });
+    const leatherMat = new THREE.MeshStandardMaterial({ color: '#6e391d', roughness: 0.48, metalness: 0.12 });
+    const darkLeatherMat = new THREE.MeshStandardMaterial({ color: '#45210e', roughness: 0.52, metalness: 0.15 });
+    const liningMat = new THREE.MeshStandardMaterial({ map: makePlaidLiningTexture(), roughness: 0.82 });
+
+    // 1. Sculpted 3D Brass Gooseneck Desk Lamp (Top-Left of Desk)
+    const lampGroup = new THREE.Group();
+    lampGroup.position.set(-2.95, 3.05, -0.2);
+    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.88, 0.26, 24), brassMat);
+    lampBase.rotation.x = Math.PI * 0.5;
+    const neckCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0, 0.15),
+      new THREE.Vector3(-0.3, 0.3, 1.5),
+      new THREE.Vector3(0.4, -0.3, 2.55),
+      new THREE.Vector3(0.95, -0.75, 2.2)
+    ]);
+    const lampNeck = new THREE.Mesh(new THREE.TubeGeometry(neckCurve, 24, 0.09, 10, false), brassMat);
+    const shadePts = [
+      new THREE.Vector2(0.12, 0),
+      new THREE.Vector2(0.32, 0.25),
+      new THREE.Vector2(0.72, 0.85)
+    ];
+    const lampShade = new THREE.Mesh(new THREE.LatheGeometry(shadePts, 20), new THREE.MeshStandardMaterial({
+      color: '#1d5e53', roughness: 0.3, metalness: 0.25, side: THREE.DoubleSide
+    }));
+    lampShade.position.set(1.0, -0.82, 2.25);
+    lampShade.rotation.set(2.35, 0.35, -0.45);
+    const bulbMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(0.24, 14, 14),
+      new THREE.MeshStandardMaterial({ color: '#fff6d6', emissive: '#ffbe4f', emissiveIntensity: 2.2 })
+    );
+    bulbMesh.position.set(1.12, -0.95, 1.98);
+    lampGroup.add(lampBase, lampNeck, lampShade, bulbMesh);
+    scene.add(lampGroup);
+
+    // 2. Steaming Ceramic Coffee Mug + Rising Curl Steam Particles (Top-Right of Desk)
+    const mugGroup = new THREE.Group();
+    mugGroup.position.set(2.95, 3.05, -0.2);
+    const mugPts = [
+      new THREE.Vector2(0.0, 0.0),
+      new THREE.Vector2(0.58, 0.0),
+      new THREE.Vector2(0.66, 0.95),
+      new THREE.Vector2(0.58, 0.95),
+      new THREE.Vector2(0.52, 0.12),
+      new THREE.Vector2(0.0, 0.12)
+    ];
+    const mugBody = new THREE.Mesh(
+      new THREE.LatheGeometry(mugPts, 22),
+      new THREE.MeshStandardMaterial({ color: '#f6ead4', roughness: 0.22 })
+    );
+    mugBody.rotation.x = Math.PI * 0.5;
+    const mugHandle = new THREE.Mesh(
+      new THREE.TorusGeometry(0.28, 0.07, 10, 18, Math.PI),
+      new THREE.MeshStandardMaterial({ color: '#f6ead4', roughness: 0.22 })
+    );
+    mugHandle.position.set(0.62, 0, 0.48);
+    mugHandle.rotation.z = -Math.PI * 0.5;
+    const coffeeTop = new THREE.Mesh(
+      new THREE.CircleGeometry(0.54, 20),
+      new THREE.MeshStandardMaterial({ color: '#2b160a', roughness: 0.12 })
+    );
+    coffeeTop.position.z = 0.82;
+    mugGroup.add(mugBody, mugHandle, coffeeTop);
+    scene.add(mugGroup);
+
+    const steamPuffs = [];
+    for (let i = 0; i < 6; i++) {
+      const sp = new THREE.Mesh(
+        new THREE.SphereGeometry(0.14, 10, 10),
+        new THREE.MeshBasicMaterial({ color: '#fff8ea', transparent: true, opacity: 0.28 })
+      );
+      sp.position.set(2.95, 3.05, 1.0 + i * 0.28);
+      scene.add(sp);
+      steamPuffs.push({ mesh: sp, phase: i / 6 });
+    }
+
+    // 3. Live Ticking 23:58 -> 00:00 Brass Desk Clock + Walnut Trophy Shelf + Brass Service Bell!
+    const liveClockCanvas = document.createElement('canvas');
+    liveClockCanvas.width = 256; liveClockCanvas.height = 128;
+    const liveClockCtx = liveClockCanvas.getContext('2d');
+    const liveClockTex = new THREE.CanvasTexture(liveClockCanvas);
+    liveClockTex.colorSpace = THREE.SRGBColorSpace;
+    let lastClockStr = '';
+    function redrawStudyClock(txt) {
+      if (txt === lastClockStr) return;
+      lastClockStr = txt;
+      liveClockCtx.fillStyle = '#18120e';
+      liveClockCtx.fillRect(0, 0, 256, 128);
+      liveClockCtx.strokeStyle = '#e4b14a';
+      liveClockCtx.lineWidth = 6;
+      liveClockCtx.strokeRect(4, 4, 248, 120);
+      liveClockCtx.fillStyle = txt === '00:00' ? '#5ef2ff' : '#ffd984';
+      liveClockCtx.font = 'bold 56px monospace';
+      liveClockCtx.textAlign = 'center';
+      liveClockCtx.textBaseline = 'middle';
+      liveClockCtx.fillText(txt, 128, 66);
+      liveClockTex.needsUpdate = true;
+    }
+    redrawStudyClock('23:58');
+
+    const clockBox = new THREE.Mesh(
+      new RoundedBoxGeometry(1.85, 0.65, 0.95, 3, 0.1),
+      brassMat
+    );
+    clockBox.position.set(0, 4.65, 0.15);
+    const clockFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.58, 0.76),
+      new THREE.MeshBasicMaterial({ map: liveClockTex })
+    );
+    clockFace.position.set(0, -0.34, 0.02);
+    clockFace.rotation.x = Math.PI * 0.42;
+    clockBox.add(clockFace);
+    scene.add(clockBox);
+
+    // Sculpted Walnut Trophy Shelf Above the Trunk (Displays Crowned 2027 Golden Wonders!)
+    const trophyShelf = new THREE.Group();
+    trophyShelf.position.set(0, 3.35, -0.1);
+    const shelfPlank = new THREE.Mesh(
+      new RoundedBoxGeometry(6.8, 0.95, 0.22, 3, 0.06),
+      darkLeatherMat
+    );
+    const shelfTrim = new THREE.Mesh(
+      new RoundedBoxGeometry(6.9, 0.12, 0.28, 2, 0.03),
+      brassMat
+    );
+    shelfTrim.position.set(0, -0.46, 0.04);
+    trophyShelf.add(shelfPlank, shelfTrim);
+    scene.add(trophyShelf);
+
+    // Interactive Coffee Mug Glow Ring (Tap for 6s 2X Espresso Rush!)
+    const mugHalo = new THREE.Mesh(
+      new THREE.RingGeometry(0.68, 0.86, 28),
+      new THREE.MeshBasicMaterial({ color: '#ffd86b', side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+    );
+    mugHalo.position.set(2.95, 3.05, -0.15);
+    scene.add(mugHalo);
+
+    // Interactive 3D Brass Desk Service Bell Beside Valet Tray (Tap to Reroll Tray!)
+    const bellGroup = new THREE.Group();
+    bellGroup.position.set(-3.05, -3.05, -0.1);
+    const bellBase = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.64, 0.14, 20), darkLeatherMat);
+    bellBase.rotation.x = Math.PI * 0.5;
+    const bellDome = new THREE.Mesh(
+      new THREE.SphereGeometry(0.46, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55),
+      brassMat
+    );
+    bellDome.rotation.x = Math.PI * 0.5;
+    bellDome.position.z = 0.08;
+    const bellPin = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 10), brassMat);
+    bellPin.position.z = 0.56;
+    const bellRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.66, 0.8, 24),
+      new THREE.MeshBasicMaterial({ color: '#5ef2ff', side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
+    );
+    bellRing.position.z = -0.05;
+    bellGroup.add(bellBase, bellDome, bellPin, bellRing);
+    scene.add(bellGroup);
+
+    // --- Velvet Valet Dock Tray at Bottom (3 Spawn Slots for Keepsakes) ---
+    const valetTray = new THREE.Group();
+    valetTray.position.set(0.35, -4.45, -0.15);
+    const trayRim = new THREE.Mesh(new RoundedBoxGeometry(6.9, 2.25, 0.36, 4, 0.12), darkLeatherMat);
+    const trayPad = new THREE.Mesh(
+      new RoundedBoxGeometry(6.45, 1.85, 0.22, 3, 0.08),
+      new THREE.MeshStandardMaterial({ color: '#214d46', roughness: 0.75 })
+    );
+    trayPad.position.z = 0.12;
+    valetTray.add(trayRim, trayPad);
+    scene.add(valetTray);
+
+    // --- Dynamic 3-Stage Luxury Steamer Trunk Builder ---
+    const TRUNK_STAGES = [
+      { cols: 3, rows: 2, name: 'Carry-On', targetWonders: 2 },
+      { cols: 3, rows: 3, name: 'Weekender', targetWonders: 5 },
+      { cols: 4, rows: 3, name: '2027 World Trunk', targetWonders: 8 }
+    ];
+    const CELL_SIZE = 1.56;
+
+    const trunkRoot = new THREE.Group();
+    trunkRoot.position.set(0, 0.42, 0);
+    scene.add(trunkRoot);
+
+    let stageIdx = 0;
+    let gridCols = 3;
+    let gridRows = 2;
+    let gridCells = []; // 2D array [r][c] -> item or null
+    let cellPads = [];
+    let trunkLidPivot = null;
+    let lidCloseAnim = 0;
+
+    function cellToWorld(r, c) {
+      const ox = -((gridCols - 1) * CELL_SIZE) * 0.5;
+      const oy = ((gridRows - 1) * CELL_SIZE) * 0.5;
+      return {
+        x: trunkRoot.position.x + ox + c * CELL_SIZE,
+        y: trunkRoot.position.y + oy - r * CELL_SIZE
+      };
+    }
+
+    function buildTrunkGeometry() {
+      // Clear previous trunk shell meshes (keep items managed separately)
+      while (trunkRoot.children.length) trunkRoot.remove(trunkRoot.children[0]);
+      cellPads = [];
+
+      const cfg = TRUNK_STAGES[stageIdx];
+      gridCols = cfg.cols;
+      gridRows = cfg.rows;
+      const innerW = gridCols * CELL_SIZE + 0.32;
+      const innerH = gridRows * CELL_SIZE + 0.32;
+      const wallT = 0.34;
+
+      // Outer leather base box
+      const baseShell = new THREE.Mesh(
+        new RoundedBoxGeometry(innerW + wallT * 2, innerH + wallT * 2, 0.55, 4, 0.14),
+        leatherMat
+      );
+      baseShell.position.z = -0.12;
+      baseShell.castShadow = true;
+      baseShell.receiveShadow = true;
+      trunkRoot.add(baseShell);
+
+      // Tartan plaid interior floor
+      const floorPad = new THREE.Mesh(new PlaneOrBox(innerW, innerH, 0.08), liningMat);
+      floorPad.position.z = 0.16;
+      floorPad.receiveShadow = true;
+      trunkRoot.add(floorPad);
+
+      // Raised leather walls & 4 embossed brass corner brackets
+      const topWall = new THREE.Mesh(new RoundedBoxGeometry(innerW + wallT * 2, wallT, 0.68, 3, 0.08), darkLeatherMat);
+      topWall.position.set(0, innerH * 0.5 + wallT * 0.5, 0.24);
+      const botWall = topWall.clone();
+      botWall.position.set(0, -innerH * 0.5 - wallT * 0.5, 0.24);
+      const lWall = new THREE.Mesh(new RoundedBoxGeometry(wallT, innerH, 0.68, 3, 0.08), darkLeatherMat);
+      lWall.position.set(-innerW * 0.5 - wallT * 0.5, 0, 0.24);
+      const rWall = lWall.clone();
+      rWall.position.set(innerW * 0.5 + wallT * 0.5, 0, 0.24);
+      trunkRoot.add(topWall, botWall, lWall, rWall);
+
+      for (const sx of [-1, 1]) {
+        for (const sy of [-1, 1]) {
+          const corner = new THREE.Mesh(new RoundedBoxGeometry(0.56, 0.56, 0.76, 3, 0.1), brassMat);
+          corner.position.set(sx * (innerW * 0.5 + wallT * 0.45), sy * (innerH * 0.5 + wallT * 0.45), 0.26);
+          trunkRoot.add(corner);
+        }
+      }
+
+      // Brass carry handle at bottom edge
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.08, 10, 20, Math.PI), brassMat);
+      handle.position.set(0, -innerH * 0.5 - wallT - 0.02, 0.25);
+      handle.rotation.z = Math.PI;
+      trunkRoot.add(handle);
+
+      // Hinged Open Upper Lid with Decorative Travel Stickers!
+      trunkLidPivot = new THREE.Group();
+      trunkLidPivot.position.set(0, innerH * 0.5 + wallT * 0.6, 0.52);
+      const lidBoard = new THREE.Mesh(
+        new RoundedBoxGeometry(innerW + wallT * 1.9, innerH * 0.55, 0.24, 4, 0.1),
+        leatherMat
+      );
+      lidBoard.position.set(0, innerH * 0.28, 0);
+      const strapL = new THREE.Mesh(new THREE.BoxGeometry(0.28, innerH * 0.56, 0.28), brassMat);
+      strapL.position.set(-innerW * 0.3, innerH * 0.28, 0);
+      const strapR = strapL.clone();
+      strapR.position.x = innerW * 0.3;
+      trunkLidPivot.add(lidBoard, strapL, strapR);
+      trunkLidPivot.rotation.x = -0.92; // Propped open nicely toward camera
+      trunkRoot.add(trunkLidPivot);
+
+      // Individual cushioned compartment slot tiles
+      const ox = -((gridCols - 1) * CELL_SIZE) * 0.5;
+      const oy = ((gridRows - 1) * CELL_SIZE) * 0.5;
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          const slotMat = new THREE.MeshStandardMaterial({
+            color: '#e7d4b0', roughness: 0.72, metalness: 0.05
+          });
+          const slot = new THREE.Mesh(
+            new RoundedBoxGeometry(CELL_SIZE - 0.14, CELL_SIZE - 0.14, 0.08, 3, 0.06),
+            slotMat
+          );
+          slot.position.set(ox + c * CELL_SIZE, oy - r * CELL_SIZE, 0.21);
+          slot.receiveShadow = true;
+          trunkRoot.add(slot);
+          cellPads.push({ r, c, mesh: slot, mat: slotMat });
+        }
+      }
+    }
+    function PlaneOrBox(w, h, d) { return new THREE.BoxGeometry(w, h, d); }
+
+    // --- Sculpted Multi-Part 3D Keepsakes, Golden Wonders & Cracked 2026 Stress Rocks ---
+    // Keepsake Recipes:
+    // Pair A: 'camera' + 'ticket' -> Wonder 'paris' (Illuminated Eiffel Tower)
+    // Pair B: 'phones' + 'vinyl'  -> Wonder 'stage' (Neon Festival Stage)
+    // Pair C: 'sneaker' + 'cup'   -> Wonder 'crown' (2027 Winged World Crown)
+    const PAIR_PARTNER = {
+      camera:  { mate: 'ticket',  wonder: 'paris', label: 'PARIS 2027 TOWER' },
+      ticket:  { mate: 'camera',  wonder: 'paris', label: 'PARIS 2027 TOWER' },
+      phones:  { mate: 'vinyl',   wonder: 'stage', label: 'STARLIGHT STAGE' },
+      vinyl:   { mate: 'phones',  wonder: 'stage', label: 'STARLIGHT STAGE' },
+      sneaker: { mate: 'cup',     wonder: 'crown', label: '2027 WORLD CROWN' },
+      cup:     { mate: 'sneaker', wonder: 'crown', label: '2027 WORLD CROWN' }
+    };
+    const BASE_TYPES = ['camera', 'ticket', 'phones', 'vinyl', 'sneaker', 'cup'];
+
+    function buildItemMesh(kind) {
+      const g = new THREE.Group();
+
+      if (kind === 'camera') {
+        // Retro Mint & Cream Polaroid Camera
+        const body = new THREE.Mesh(
+          new RoundedBoxGeometry(0.96, 0.78, 0.56, 4, 0.12),
+          new THREE.MeshStandardMaterial({ color: '#f7efe0', roughness: 0.25 })
+        );
+        const stripe = new THREE.Mesh(
+          new THREE.BoxGeometry(0.98, 0.18, 0.58),
+          new THREE.MeshStandardMaterial({ color: '#2bb5a0', roughness: 0.3 })
+        );
+        const lens = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.26, 0.28, 0.26, 20),
+          new THREE.MeshStandardMaterial({ color: '#1b2230', metalness: 0.7, roughness: 0.15 })
+        );
+        lens.position.z = 0.32;
+        lens.rotation.x = Math.PI * 0.5;
+        const flash = new THREE.Mesh(
+          new RoundedBoxGeometry(0.24, 0.16, 0.12, 2, 0.04),
+          new THREE.MeshStandardMaterial({ color: '#fff6c4', emissive: '#ffcf56', emissiveIntensity: 0.7 })
+        );
+        flash.position.set(0.28, 0.24, 0.28);
+        g.add(body, stripe, lens, flash);
+      } else if (kind === 'ticket') {
+        // Golden Air Ticket Passport Folio
+        const pass = new THREE.Mesh(
+          new RoundedBoxGeometry(0.76, 1.02, 0.2, 3, 0.06),
+          new THREE.MeshStandardMaterial({ color: '#1f4e78', roughness: 0.38 })
+        );
+        const stub = new THREE.Mesh(
+          new RoundedBoxGeometry(0.88, 0.46, 0.14, 3, 0.04),
+          new THREE.MeshStandardMaterial({ color: '#ffd978', metalness: 0.45, roughness: 0.22 })
+        );
+        stub.position.set(0.08, 0.12, 0.14);
+        stub.rotation.z = -0.24;
+        g.add(pass, stub);
+      } else if (kind === 'phones') {
+        // Coral & Gold Studio Headphones
+        const band = new THREE.Mesh(
+          new THREE.TorusGeometry(0.42, 0.075, 10, 24, Math.PI),
+          new THREE.MeshStandardMaterial({ color: '#eb5e49', roughness: 0.28 })
+        );
+        const earGeo = new RoundedBoxGeometry(0.24, 0.42, 0.34, 4, 0.08);
+        const earMat = new THREE.MeshStandardMaterial({ color: '#f4c052', metalness: 0.7, roughness: 0.2 });
+        const earL = new THREE.Mesh(earGeo, earMat);
+        earL.position.set(-0.42, -0.05, 0);
+        const earR = earL.clone();
+        earR.position.x = 0.42;
+        g.add(band, earL, earR);
+      } else if (kind === 'vinyl') {
+        // Glossy Obsidian & Gold 45-RPM Vinyl Record
+        const disc = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.56, 0.56, 0.1, 28),
+          new THREE.MeshStandardMaterial({ color: '#161822', roughness: 0.14, metalness: 0.55 })
+        );
+        disc.rotation.x = Math.PI * 0.5;
+        const label = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.24, 0.24, 0.12, 20),
+          new THREE.MeshStandardMaterial({ color: '#f5be49', emissive: '#a66b11', emissiveIntensity: 0.4, metalness: 0.6 })
+        );
+        label.rotation.x = Math.PI * 0.5;
+        g.add(disc, label);
+      } else if (kind === 'sneaker') {
+        // Winged Red-and-Cream High-Top Sneaker
+        const sole = new THREE.Mesh(
+          new RoundedBoxGeometry(0.98, 0.44, 0.18, 3, 0.06),
+          new THREE.MeshStandardMaterial({ color: '#fff8ec', roughness: 0.35 })
+        );
+        sole.position.z = -0.14;
+        const upper = new THREE.Mesh(
+          new RoundedBoxGeometry(0.84, 0.42, 0.38, 4, 0.1),
+          new THREE.MeshStandardMaterial({ color: '#df4838', roughness: 0.32 })
+        );
+        upper.position.set(-0.06, 0, 0.08);
+        const wing = new THREE.Mesh(
+          new THREE.BoxGeometry(0.38, 0.08, 0.24),
+          brassMat
+        );
+        wing.position.set(-0.18, -0.24, 0.16);
+        wing.rotation.z = 0.25;
+        g.add(sole, upper, wing);
+      } else if (kind === 'cup') {
+        // LatheGeometry Gleaming Golden Trophy Goblet
+        const pts = [
+          new THREE.Vector2(0, 0),
+          new THREE.Vector2(0.34, 0),
+          new THREE.Vector2(0.14, 0.22),
+          new THREE.Vector2(0.14, 0.42),
+          new THREE.Vector2(0.42, 0.88),
+          new THREE.Vector2(0.34, 0.88),
+          new THREE.Vector2(0.0, 0.48)
+        ];
+        const cup = new THREE.Mesh(new THREE.LatheGeometry(pts, 20), brassMat);
+        cup.rotation.x = Math.PI * 0.5;
+        cup.position.y = -0.38;
+        g.add(cup);
+      } else if (kind === 'rock') {
+        // Cracked Magma 2026 Stress Rock (Swipe/Tap to Shatter!)
+        const rock = new THREE.Mesh(
+          new THREE.DodecahedronGeometry(0.56, 0),
+          new THREE.MeshStandardMaterial({
+            color: '#231f28', roughness: 0.78, metalness: 0.22,
+            emissive: '#ff481c', emissiveIntensity: 0.42
+          })
+        );
+        const crackRing = new THREE.Mesh(
+          new THREE.TorusGeometry(0.44, 0.055, 8, 16),
+          new THREE.MeshStandardMaterial({ color: '#ff9636', emissive: '#ff5114', emissiveIntensity: 1.4 })
+        );
+        crackRing.rotation.set(0.7, 0.5, 0);
+        g.add(rock, crackRing);
+      } else if (kind === 'wild') {
+        // Golden 2027 Wildcard Passport Stamp (Merges with ANY Keepsake or Souvenir!)
+        const star = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.46, 0),
+          new THREE.MeshStandardMaterial({ color: '#fff6c4', emissive: '#ffaa1d', emissiveIntensity: 1.5, metalness: 0.85, roughness: 0.12 })
+        );
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(0.58, 0.065, 10, 24),
+          new THREE.MeshStandardMaterial({ color: '#ffd978', emissive: '#ff9500', emissiveIntensity: 1.2 })
+        );
+        g.add(star, ring);
+      } else if (kind === 'souvenir') {
+        // Tier-2 Gleaming Silver-Cyan 2027 Travel Souvenir Globe (Merge 2 Souvenirs -> Shelf Wonder!)
+        const base = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.54, 0.16, 20), new THREE.MeshStandardMaterial({ color: '#e2e8f0', metalness: 0.88, roughness: 0.14 }));
+        base.rotation.x = Math.PI * 0.5;
+        base.position.z = -0.14;
+        const orb = new THREE.Mesh(
+          new THREE.IcosahedronGeometry(0.38, 1),
+          new THREE.MeshStandardMaterial({ color: '#d8fcff', emissive: '#2bd9ff', emissiveIntensity: 1.15, metalness: 0.65, roughness: 0.14 })
+        );
+        orb.position.z = 0.28;
+        const orbit = new THREE.Mesh(
+          new THREE.TorusGeometry(0.54, 0.055, 10, 24),
+          new THREE.MeshStandardMaterial({ color: '#ffffff', emissive: '#5ef2ff', emissiveIntensity: 1.2 })
+        );
+        orbit.position.z = 0.28;
+        orbit.rotation.x = 0.55;
+        g.add(base, orb, orbit);
+      } else {
+        // RADIANT 2027 GOLDEN WONDER SCULPTURE ('paris' | 'stage' | 'crown')
+        const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.54, 0.62, 0.2, 22), brassMat);
+        ped.rotation.x = Math.PI * 0.5;
+        ped.position.z = -0.15;
+        g.add(ped);
+
+        const goldGlowMat = new THREE.MeshStandardMaterial({
+          color: '#fff1b8', emissive: '#f5a623', emissiveIntensity: 1.25,
+          metalness: 0.85, roughness: 0.14
+        });
+
+        if (kind === 'paris') {
+          const spire = new THREE.Mesh(new THREE.ConeGeometry(0.38, 1.25, 4), goldGlowMat);
+          spire.rotation.x = Math.PI * 0.5;
+          spire.position.z = 0.48;
+          g.add(spire);
+        } else if (kind === 'stage') {
+          const arch = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.09, 12, 24, Math.PI), goldGlowMat);
+          arch.position.z = 0.2;
+          const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.32, 0), goldGlowMat);
+          star.position.z = 0.45;
+          g.add(arch, star);
+        } else {
+          const globe = new THREE.Mesh(new THREE.IcosahedronGeometry(0.42, 1), goldGlowMat);
+          globe.position.z = 0.36;
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(0.58, 0.06, 10, 24), goldGlowMat);
+          halo.position.z = 0.36;
+          halo.rotation.x = 0.6;
+          g.add(globe, halo);
+        }
+      }
+
+      g.traverse((ch) => {
+        if (ch.isMesh) {
+          ch.castShadow = true;
+          ch.receiveShadow = true;
+        }
+      });
+      return g;
+    }
+
+    // --- Warm Lo-Fi HDR Bloom Pipeline ---
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    composer.addPass(new UnrealBloomPass(new THREE.Vector2(window.innerWidth, window.innerHeight), 0.45, 0.38, 0.82));
+    composer.addPass(new OutputPass());
+    let useBloom = true;
+
+    // Live Golden Merge-Preview Ring on Neighboring Match Cell!
+    const mergePreviewRing = new THREE.Mesh(
+      new THREE.RingGeometry(0.56, 0.74, 28),
+      new THREE.MeshBasicMaterial({ color: '#ffe066', side: THREE.DoubleSide })
+    );
+    mergePreviewRing.visible = false;
+    scene.add(mergePreviewRing);
+
+    const ITEM_NAMES = {
+      camera: '📷 Polaroid (Pair w/ Ticket)',
+      ticket: '🎫 Air Ticket (Pair w/ Camera)',
+      phones: '🎧 Headphones (Pair w/ Vinyl)',
+      vinyl:  '💿 Gold Vinyl (Pair w/ Phones)',
+      sneaker:'👟 Winged Shoe (Pair w/ Cup)',
+      cup:    '🏆 Trophy Cup (Pair w/ Shoe)',
+      wild:   '★ 2027 WILDCARD (Pairs w/ ANY!)'
+    };
+    const WONDER_KINDS = ['paris', 'stage', 'crown'];
+
+    // --- Interactive Game State (95s Countdown to 00:00 + 2-Tier Shelf Evolution) ---
+    let bestScore = Number(safeLSGet('pf2027_best') || 0);
+    if (bestScore > 0) bestStubEl.textContent = `FLIGHT LP-2027 • BEST ${bestScore.toLocaleString('en-US')}`;
+
+    let score = 0;
+    let wondersForged = 0;
+    let souvenirsForged = 0;
+    let rocksSmashed = 0;
+    let wildCharge = 0;
+    let studyTimeLeft = 95;
+    let espressoFeverT = 0;
+    let coffeeCooldown = 0;
+    let bellCooldown = 0;
+    let lofiClock = 0, lofiStep = 0;
+    let gameEnded = false;
+    let interacted = false;
+    let toastTimer = 0;
+    let rockSpawnTimer = 4.8;
+    let camShake = 0;
+    let hitStop = 0;
+
+    const dockSlots = [null, null, null];
+    const dockPositions = [-1.75, 0.35, 2.45];
+    const shards = [];
+    const shelfTrophies = [];
+    const flyingTrophies = [];
+
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      toastTimer = 1.4;
+    }
+
+    function spawnShards(x, y, z, colorHex = '#ffd56b', count = 16) {
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(
+          new THREE.OctahedronGeometry(0.11 + Math.random() * 0.08, 0),
+          new THREE.MeshStandardMaterial({
+            color: colorHex, emissive: colorHex, emissiveIntensity: 0.9, metalness: 0.5, roughness: 0.2
+          })
+        );
+        m.position.set(x, y, z);
+        scene.add(m);
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 2.0 + Math.random() * 4.2;
+        shards.push({
+          mesh: m,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          vz: 2.8 + Math.random() * 3.5,
+          life: 0,
+          maxLife: 0.55 + Math.random() * 0.35
+        });
+      }
+    }
+
+    function launchWonderToShelf(wonderKind, startX, startY) {
+      const idx = shelfTrophies.length;
+      const targetX = -2.8 + (idx % 8) * 0.8;
+      const targetY = trophyShelf.position.y + 0.04;
+      const mesh = buildItemMesh(wonderKind);
+      mesh.position.set(startX, startY, 0.65);
+      scene.add(mesh);
+      shelfTrophies.push(mesh);
+      flyingTrophies.push({ mesh, sx: startX, sy: startY, tx: targetX, ty: targetY, t: 0 });
+    }
+
+    function syncHUD() {
+      const cfg = TRUNK_STAGES[stageIdx];
+      stageTagEl.textContent = `TRUNK ${stageIdx + 1}/3 • 🏆${wondersForged}`;
+      scoreTagEl.textContent = `${score.toLocaleString('en-US')} PTS`;
+      wildMeterEl.textContent = espressoFeverT > 0
+        ? `☕ 2X RUSH (${Math.ceil(espressoFeverT)}s)`
+        : `💥${wildCharge}/3 Rocks = ★Wild`;
+
+      if (stageIdx < 2) {
+        const rem = Math.max(0, cfg.targetWonders - wondersForged);
+        questSubEl.textContent = `Trunk ${stageIdx + 1}/3 (${cfg.name}): Crown ${rem} more Shelf Wonder${rem === 1 ? '' : 's'} to Upgrade!`;
+      } else {
+        const rem = Math.max(0, cfg.targetWonders - wondersForged);
+        questSubEl.textContent = rem > 0
+          ? `World Trunk: Crown ${rem} more Shelf Wonder${rem === 1 ? '' : 's'} before 00:00!`
+          : `All 8 Shelf Wonders Crowned! Tap SEAL 2027 TRUNK!`;
+      }
+
+      if (stageIdx >= 1 || wondersForged >= 3) {
+        sealBtn.classList.add('ready');
+      } else {
+        sealBtn.classList.remove('ready');
+      }
+    }
+
+    function spawnDockItem(slotIdx, forcedType = null) {
+      if (dockSlots[slotIdx]) {
+        scene.remove(dockSlots[slotIdx].mesh);
+        dockSlots[slotIdx] = null;
+      }
+      let chosen = forcedType;
+      if (!chosen) {
+        const neededMates = [];
+        for (let r = 0; r < gridRows; r++) {
+          for (let c = 0; c < gridCols; c++) {
+            const it = gridCells[r][c];
+            if (it && PAIR_PARTNER[it.type]) neededMates.push(PAIR_PARTNER[it.type].mate);
+          }
+        }
+        if (neededMates.length > 0 && Math.random() < 0.56) {
+          chosen = neededMates[Math.floor(Math.random() * neededMates.length)];
+        } else {
+          chosen = BASE_TYPES[Math.floor(Math.random() * BASE_TYPES.length)];
+        }
+      }
+
+      const mesh = buildItemMesh(chosen);
+      const wx = dockPositions[slotIdx];
+      const wy = valetTray.position.y;
+      mesh.position.set(wx, wy, 0.36);
+      mesh.scale.setScalar(0.01);
+      scene.add(mesh);
+
+      dockSlots[slotIdx] = {
+        type: chosen,
+        isWonder: false,
+        mesh,
+        slotIdx,
+        homeX: wx,
+        homeY: wy,
+        popScale: 1
+      };
+    }
+
+    function refillDock() {
+      for (let i = 0; i < 3; i++) {
+        if (!dockSlots[i]) spawnDockItem(i);
+      }
+    }
+
+    function triggerCoffeeSip() {
+      if (coffeeCooldown > 0 || gameEnded) return;
+      coffeeCooldown = 13.0;
+      espressoFeverT = 6.5;
+      hitStop = 0.032; camShake = 0.18;
+      safeVibrate(12);
+      [523.25, 659.25, 783.99].forEach((f, i) => setTimeout(() => playNote(f, 0.18, 'triangle', 0.16), i * 50));
+      spawnShards(2.95, 3.05, 0.8, '#ffe066', 14);
+      // Auto-shatter 1 Stress Rock if present!
+      for (let r = 0; r < gridRows; r++) {
+        let cracked = false;
+        for (let c = 0; c < gridCols; c++) {
+          if (gridCells[r][c]?.isRock) { smashRockAt(r, c); cracked = true; break; }
+        }
+        if (cracked) break;
+      }
+      showToast('☕ ESPRESSO RUSH: 2X MERGE PTS (6s)!');
+      syncHUD();
+    }
+
+    function triggerBellReroll() {
+      if (bellCooldown > 0 || gameEnded) return;
+      bellCooldown = 6.0;
+      playNote(1046.5, 0.28, 'sine', 0.18, 1318.5);
+      safeVibrate(10);
+      spawnShards(-3.05, -3.05, 0.6, '#5ef2ff', 12);
+      for (let i = 0; i < 3; i++) spawnDockItem(i);
+      showToast('🔔 VALET TRAY REFRESHED!');
+    }
+
+    function trySpawnStressRock() {
+      const empties = [];
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          if (!gridCells[r][c]) empties.push([r, c]);
+        }
+      }
+      if (empties.length <= 2) return;
+      const [rr, cc] = empties[Math.floor(Math.random() * empties.length)];
+      const pos = cellToWorld(rr, cc);
+      const mesh = buildItemMesh('rock');
+      mesh.position.set(pos.x, pos.y, 0.48);
+      scene.add(mesh);
+      gridCells[rr][cc] = { type: 'rock', isRock: true, r: rr, c: cc, mesh };
+      trayHintEl.textContent = '2026 STRESS ROCK! TAP TO SMASH • TAP ☕MUG FOR 2X RUSH!';
+    }
+
+    function smashRockAt(r, c) {
+      const cell = gridCells[r]?.[c];
+      if (!cell || !cell.isRock) return false;
+      const pos = cell.mesh.position.clone();
+      scene.remove(cell.mesh);
+      gridCells[r][c] = null;
+      rocksSmashed++;
+      wildCharge++;
+      const mult = espressoFeverT > 0 ? 2 : 1;
+      score += 220 * mult;
+      hitStop = 0.035;
+      camShake = 0.22;
+      safeVibrate(14);
+      sfxSmash();
+      spawnShards(pos.x, pos.y, pos.z + 0.2, '#ffb84d', 18);
+
+      if (wildCharge >= 3) {
+        wildCharge = 0;
+        spawnDockItem(1, 'wild');
+        showToast('★ 2027 WILDCARD STAMP UNLOCKED!');
+      } else {
+        showToast(`2026 STRESS SHATTERED +${220 * mult}!`);
+      }
+      trayHintEl.textContent = 'PAIR KEEPSAKES -> MERGE 2 SILVER SOUVENIRS FOR SHELF WONDERS!';
+      syncHUD();
+      return true;
+    }
+
+    function upgradeToStage(nextStage) {
+      const savedSouvenirs = [];
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          const it = gridCells[r][c];
+          if (it) {
+            if (it.isSouvenir) savedSouvenirs.push(it.wonderKind || 'paris');
+            scene.remove(it.mesh);
+          }
+        }
+      }
+
+      stageIdx = nextStage;
+      const cfg = TRUNK_STAGES[stageIdx];
+      gridCells = Array.from({ length: cfg.rows }, () => Array(cfg.cols).fill(null));
+      buildTrunkGeometry();
+
+      savedSouvenirs.slice(0, cfg.cols).forEach((wKind, i) => {
+        const p = cellToWorld(0, i);
+        const m = buildItemMesh('souvenir');
+        m.position.set(p.x, p.y, 0.45);
+        scene.add(m);
+        gridCells[0][i] = { type: 'souvenir', isSouvenir: true, wonderKind: wKind, r: 0, c: i, mesh: m };
+      });
+
+      sfxTrunkUpgrade();
+      spawnShards(0, 0.8, 1.2, '#ffe484', 28);
+      showToast(`TRUNK UPGRADED: ${cfg.name.toUpperCase()}!`);
+      syncHUD();
+    }
+
+    function findMatchingNeighborAt(itemType, r, c) {
+      const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+      const rule = PAIR_PARTNER[itemType];
+      // Prioritize crowning a Tier-2 Souvenir if dropping a Wildcard!
+      if (itemType === 'wild') {
+        for (const [dr, dc] of dirs) {
+          const nr = r + dr, nc = c + dc;
+          if (nr < 0 || nr >= gridRows || nc < 0 || nc >= gridCols) continue;
+          const nb = gridCells[nr][nc];
+          if (nb && nb.isSouvenir) return nb;
+        }
+      }
+      for (const [dr, dc] of dirs) {
+        const nr = r + dr, nc = c + dc;
+        if (nr < 0 || nr >= gridRows || nc < 0 || nc >= gridCols) continue;
+        const nb = gridCells[nr][nc];
+        if (!nb || nb.isRock) continue;
+        if (itemType === 'souvenir') {
+          if (nb.isSouvenir || nb.type === 'wild') return nb;
+          continue;
+        }
+        if (nb.isSouvenir) continue;
+        if (itemType === 'wild' || nb.type === 'wild' || (rule && nb.type === rule.mate) || nb.type === itemType) {
+          return nb;
+        }
+      }
+      return null;
+    }
+
+    function crownShelfWonderAt(r, c, wonderKind) {
+      const pos = cellToWorld(r, c);
+      const mult = espressoFeverT > 0 ? 2 : 1;
+      wondersForged++;
+      score += 900 * mult;
+      hitStop = 0.048;
+      camShake = 0.28;
+      safeVibrate([16, 30, 16]);
+      sfxWonder();
+      spawnShards(pos.x, pos.y, 0.9, '#ffe27a', 26);
+      launchWonderToShelf(wonderKind, pos.x, pos.y);
+      showToast(`🏆 2027 SHELF WONDER #${wondersForged} +${900 * mult}!`);
+
+      const cfg = TRUNK_STAGES[stageIdx];
+      if (wondersForged >= cfg.targetWonders) {
+        if (stageIdx < 2) {
+          setTimeout(() => { if (!gameEnded) upgradeToStage(stageIdx + 1); }, 580);
+        } else {
+          setTimeout(() => { if (!gameEnded) finishBoardingPass(); }, 900);
+        }
+      }
+    }
+
+    function placeItemInCell(dockItem, r, c) {
+      dockSlots[dockItem.slotIdx] = null;
+      const pos = cellToWorld(r, c);
+      const mult = espressoFeverT > 0 ? 2 : 1;
+      dockItem.mesh.position.set(pos.x, pos.y, 0.44);
+      const placed = { type: dockItem.type, isSouvenir: false, r, c, mesh: dockItem.mesh };
+      gridCells[r][c] = placed;
+      score += 60 * mult;
+      sfxPlace();
+
+      const matchedNeighbor = findMatchingNeighborAt(placed.type, r, c);
+      if (matchedNeighbor) {
+        if (matchedNeighbor.isSouvenir && placed.type === 'wild') {
+          // Wildcard directly crowns a Silver Souvenir onto the Study Shelf, freeing both cells!
+          const wKind = matchedNeighbor.wonderKind || WONDER_KINDS[wondersForged % 3];
+          scene.remove(matchedNeighbor.mesh);
+          gridCells[matchedNeighbor.r][matchedNeighbor.c] = null;
+          scene.remove(placed.mesh);
+          gridCells[r][c] = null;
+          crownShelfWonderAt(r, c, wKind);
+        } else {
+          // Step 1: Pair two Keepsakes -> Forge a gleaming Silver 2027 Souvenir!
+          const rule = PAIR_PARTNER[placed.type] || PAIR_PARTNER[matchedNeighbor.type];
+          const wKind = rule ? rule.wonder : WONDER_KINDS[souvenirsForged % 3];
+          scene.remove(matchedNeighbor.mesh);
+          gridCells[matchedNeighbor.r][matchedNeighbor.c] = null;
+          scene.remove(placed.mesh);
+
+          const souvMesh = buildItemMesh('souvenir');
+          souvMesh.position.set(pos.x, pos.y, 0.46);
+          scene.add(souvMesh);
+          gridCells[r][c] = { type: 'souvenir', isSouvenir: true, wonderKind: wKind, r, c, mesh: souvMesh };
+          souvenirsForged++;
+          score += 320 * mult;
+          hitStop = 0.032;
+          camShake = 0.16;
+          safeVibrate(12);
+          playNote(659.25, 0.18, 'triangle', 0.16, 987.77);
+          spawnShards(pos.x, pos.y, 0.75, '#5ef2ff', 16);
+
+          // Step 2 Auto-Chain: If this new Silver Souvenir lands next to ANOTHER Silver Souvenir, instantly crown a Shelf Wonder!!
+          const secondSouv = findMatchingNeighborAt('souvenir', r, c);
+          if (secondSouv) {
+            scene.remove(secondSouv.mesh);
+            gridCells[secondSouv.r][secondSouv.c] = null;
+            scene.remove(souvMesh);
+            gridCells[r][c] = null;
+            crownShelfWonderAt(r, c, wKind);
+          } else {
+            showToast(`🥈 2027 SOUVENIR +${320 * mult}! MERGE 2 FOR WONDER!`);
+          }
+        }
+      } else {
+        let freeCount = 0;
+        for (let rr = 0; rr < gridRows; rr++) {
+          for (let cc = 0; cc < gridCols; cc++) if (!gridCells[rr][cc]) freeCount++;
+        }
+        if (freeCount === 0) {
+          // Check if any stress rock can still be tapped; only end if zero rocks left!
+          let hasRock = false;
+          for (let rr = 0; rr < gridRows; rr++) {
+            for (let cc = 0; cc < gridCols; cc++) if (gridCells[rr][cc]?.isRock) hasRock = true;
+          }
+          if (!hasRock) finishBoardingPass();
+          else showToast('TRUNK FULL! TAP A 2026 STRESS ROCK TO MAKE SPACE!');
+        }
+      }
+
+      refillDock();
+      syncHUD();
+    }
+
+    function finishBoardingPass() {
+      if (gameEnded) return;
+      gameEnded = true;
+      redrawStudyClock('00:00');
+      lidCloseAnim = 0.01;
+      dragChipEl.style.display = 'none';
+      mergePreviewRing.visible = false;
+      const timeBonus = wondersForged >= 8 ? Math.round(studyTimeLeft * 25) : 0;
+      score += timeBonus;
+      if (score > bestScore) {
+        bestScore = score;
+        safeLSSet('pf2027_best', String(bestScore));
+        bestStubEl.textContent = `FLIGHT LP-2027 • BEST ${bestScore.toLocaleString('en-US')}`;
+      }
+      sfxTrunkUpgrade();
+      spawnShards(0, 0.7, 1.4, '#ffd973', 32);
+
+      const profiles = [
+        ['2027 WORLD CONNOISSEUR', 'DESTINATION: PARIS & STARLIGHT COAST', 'Your trophy shelf gleams with golden 2027 wonders! Get ready for bold travels, creative sparks, and unforgettable nights.'],
+        ['2027 SOUNDTRACK VOYAGER', 'DESTINATION: SUNSET FESTIVAL BAY', 'You smashed 2026 stress into confetti and packed pure joy! 2027 brings fresh rhythm, great company, and open skies.'],
+        ['2027 FRESH HORIZON PACKER', 'DESTINATION: GOLDEN SUNRISE PEAK', 'Light luggage, clear mind! Sip Espresso (☕) & merge 2 Silver Souvenirs next run to fill your 2027 Trophy Shelf!']
+      ];
+      const pick = wondersForged >= 5 ? profiles[0] : (wondersForged >= 2 ? profiles[1] : profiles[2]);
+      document.getElementById('passKicker').textContent = `FIRST CLASS • BEST ${bestScore.toLocaleString('en-US')}`;
+      document.getElementById('passTitle').textContent = pick[0];
+      document.getElementById('passDest').textContent = pick[1];
+      document.getElementById('passDesc').textContent = pick[2];
+      document.getElementById('stPts').textContent = score.toLocaleString('en-US');
+      document.getElementById('stWonders').textContent = String(wondersForged);
+      document.getElementById('stRocks').textContent = String(rocksSmashed);
+
+      setTimeout(() => { modalEl.classList.add('open'); }, 520);
+    }
+
+    shareBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      const txt = `✈️ PACK FOR 2027: Crowned ${wondersForged} Shelf Wonders, smashed ${rocksSmashed} Stress Rocks & scored ${score.toLocaleString('en-US')} PTS!`;
+      if (navigator.clipboard?.writeText) navigator.clipboard.writeText(txt).catch(() => {});
+      shareBtn.textContent = 'COPIED!';
+      playNote(523, 0.14, 'triangle', 0.18, 1046);
+      setTimeout(() => { shareBtn.textContent = 'SHARE'; }, 1600);
+    });
+
+    sealBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      finishBoardingPass();
+    });
+
+    function resetGame() {
+      for (let r = 0; r < gridCells.length; r++) {
+        for (let c = 0; c < (gridCells[r]?.length || 0); c++) {
+          if (gridCells[r][c]) scene.remove(gridCells[r][c].mesh);
+        }
+      }
+      for (let i = 0; i < 3; i++) {
+        if (dockSlots[i]) { scene.remove(dockSlots[i].mesh); dockSlots[i] = null; }
+      }
+      while (shelfTrophies.length) scene.remove(shelfTrophies.pop());
+      flyingTrophies.length = 0;
+
+      stageIdx = 0;
+      score = 0;
+      wondersForged = 0;
+      souvenirsForged = 0;
+      rocksSmashed = 0;
+      wildCharge = 0;
+      studyTimeLeft = 95;
+      espressoFeverT = 0;
+      coffeeCooldown = 0;
+      bellCooldown = 0;
+      gameEnded = false;
+      lidCloseAnim = 0;
+      rockSpawnTimer = 4.2;
+      redrawStudyClock('23:58');
+      modalEl.classList.remove('open');
+
+      const cfg = TRUNK_STAGES[0];
+      gridCells = Array.from({ length: cfg.rows }, () => Array(cfg.cols).fill(null));
+      buildTrunkGeometry();
+
+      const p0 = cellToWorld(0, 1);
+      const rMesh = buildItemMesh('rock');
+      rMesh.position.set(p0.x, p0.y, 0.48);
+      scene.add(rMesh);
+      gridCells[0][1] = { type: 'rock', isRock: true, r: 0, c: 1, mesh: rMesh };
+
+      spawnDockItem(0, 'camera');
+      spawnDockItem(1, 'ticket');
+      spawnDockItem(2, 'phones');
+      syncHUD();
+    }
+
+    againBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      ensureAudio();
+      resetGame();
+    });
+
+    // --- Raycast Drag-and-Drop + Desk Props + Live Golden Merge Preview + Swipe-to-Shatter ---
+    const raycaster = new THREE.Raycaster();
+    const pointerNDC = new THREE.Vector2();
+    const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.65);
+    const planeHit = new THREE.Vector3();
+    let draggingDockItem = null;
+    let pointerDownActive = false;
+
+    function screenToWorldOnPlane(clientX, clientY, plane = dragPlane) {
+      pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
+      pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(pointerNDC, camera);
+      raycaster.ray.intersectPlane(plane, planeHit);
+      return planeHit;
+    }
+
+    function findNearestCell(wx, wy) {
+      let best = null;
+      let bestDist = 1.05;
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          const p = cellToWorld(r, c);
+          const d = Math.hypot(wx - p.x, wy - p.y);
+          if (d < bestDist) {
+            bestDist = d;
+            best = { r, c };
+          }
+        }
+      }
+      return best;
+    }
+
+    function checkRockSwipeAt(wx, wy) {
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          const cell = gridCells[r][c];
+          if (cell && cell.isRock) {
+            const p = cellToWorld(r, c);
+            if (Math.hypot(wx - p.x, wy - p.y) < 0.92) {
+              smashRockAt(r, c);
+              return true;
+            }
+          }
+        }
+      }
+      return false;
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      if (gameEnded) return;
+      if (!interacted) {
+        interacted = true;
+        coachEl.classList.add('hide');
+        trayHintEl.classList.add('show');
+      }
+      ensureAudio();
+      pointerDownActive = true;
+
+      const w = screenToWorldOnPlane(e.clientX, e.clientY);
+      // Interactive Desk Props: Coffee Mug (2X Rush) & Brass Bell (Reroll Tray)!
+      if (Math.hypot(w.x - 2.95, w.y - 3.05) < 1.25) {
+        triggerCoffeeSip();
+        return;
+      }
+      if (Math.hypot(w.x - (-3.05), w.y - (-3.05)) < 1.15) {
+        triggerBellReroll();
+        return;
+      }
+      if (checkRockSwipeAt(w.x, w.y)) return;
+
+      let bestSlot = null;
+      let bestD = 1.25;
+      for (const item of dockSlots) {
+        if (!item) continue;
+        const d = Math.hypot(w.x - item.homeX, w.y - item.homeY);
+        if (d < bestD) { bestD = d; bestSlot = item; }
+      }
+      if (bestSlot) {
+        draggingDockItem = bestSlot;
+        draggingDockItem.mesh.position.set(w.x, w.y, 1.35);
+        draggingDockItem.mesh.scale.setScalar(1.15);
+        dragChipEl.style.display = 'block';
+        dragChipEl.style.left = `${e.clientX}px`;
+        dragChipEl.style.top = `${e.clientY}px`;
+        dragChipEl.textContent = ITEM_NAMES[bestSlot.type] || '2027 Keepsake';
+        sfxPick();
+      }
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!pointerDownActive || gameEnded) return;
+      const w = screenToWorldOnPlane(e.clientX, e.clientY);
+
+      if (draggingDockItem) {
+        draggingDockItem.mesh.position.set(w.x, w.y, 1.35);
+        dragChipEl.style.left = `${e.clientX}px`;
+        dragChipEl.style.top = `${e.clientY}px`;
+
+        const near = findNearestCell(w.x, w.y);
+        let previewMate = null;
+        if (near && !gridCells[near.r][near.c]) {
+          previewMate = findMatchingNeighborAt(draggingDockItem.type, near.r, near.c);
+        }
+        if (previewMate) {
+          const mp = cellToWorld(previewMate.r, previewMate.c);
+          mergePreviewRing.visible = true;
+          mergePreviewRing.position.set(mp.x, mp.y, 0.58);
+          dragChipEl.textContent = previewMate.isSouvenir ? '🏆 DROP TO CROWN SHELF WONDER!' : '🥈 DROP TO FORGE 2027 SOUVENIR!';
+        } else {
+          mergePreviewRing.visible = false;
+          dragChipEl.textContent = ITEM_NAMES[draggingDockItem.type] || '2027 Keepsake';
+        }
+
+        for (const pad of cellPads) {
+          const canDrop = near && pad.r === near.r && pad.c === near.c && !gridCells[pad.r][pad.c];
+          pad.mat.color.set(canDrop ? (previewMate ? '#ffd54f' : '#ffe699') : '#e7d4b0');
+        }
+      } else {
+        checkRockSwipeAt(w.x, w.y);
+      }
+    });
+
+    function endDrag(e) {
+      pointerDownActive = false;
+      dragChipEl.style.display = 'none';
+      mergePreviewRing.visible = false;
+      for (const pad of cellPads) pad.mat.color.set('#e7d4b0');
+      if (!draggingDockItem) return;
+
+      const item = draggingDockItem;
+      draggingDockItem = null;
+      item.mesh.scale.setScalar(1.0);
+
+      const w = screenToWorldOnPlane(e.clientX || window.innerWidth * 0.5, e.clientY || window.innerHeight * 0.5);
+      const near = findNearestCell(w.x, w.y);
+
+      if (near && gridCells[near.r][near.c]?.isRock) {
+        smashRockAt(near.r, near.c);
+      }
+      if (near && !gridCells[near.r][near.c]) {
+        placeItemInCell(item, near.r, near.c);
+      } else {
+        item.mesh.position.set(item.homeX, item.homeY, 0.36);
+      }
+    }
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
+
+    // --- Responsive Framing & Lifecycle ---
+    let baseCamY = -9.8, baseCamZ = 21.8;
+    function onResize() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      const zoomOut = Math.max(0, (0.62 - camera.aspect) * 19.5);
+      baseCamY = -9.8 - zoomOut * 0.28;
+      baseCamZ = 21.8 + zoomOut;
+      camera.position.set(0, baseCamY, baseCamZ);
+      camera.lookAt(0, 1.35, 0);
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+    }
+    window.addEventListener('resize', onResize);
+    onResize();
+
+    let paused = false;
+    document.addEventListener('visibilitychange', () => {
+      paused = document.hidden;
+      if (audioCtx) {
+        if (paused && audioCtx.state === 'running') audioCtx.suspend().catch(() => {});
+        else if (!paused && !muted && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      }
+    });
+
+    resetGame();
+
+    const LOFI_NOTES = [261.63, 329.63, 392.00, 493.88, 440.00, 392.00, 329.63, 293.66];
+    let lastTime = performance.now();
+    let avgDt = 0.016;
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const rawDt = (now - lastTime) / 1000;
+      lastTime = now;
+      if (paused) return;
+      const dt = Math.min(rawDt, 0.05);
+
+      avgDt = avgDt * 0.92 + Math.min(rawDt, 0.1) * 0.08;
+      if (avgDt > 0.028 && useBloom) useBloom = false;
+
+      if (hitStop > 0) {
+        hitStop -= dt;
+        if (useBloom) composer.render(); else renderer.render(scene, camera);
+        return;
+      }
+
+      if (!gameEnded && interacted) {
+        studyTimeLeft = Math.max(0, studyTimeLeft - dt);
+        const elapsed95 = 95 - studyTimeLeft;
+        const clockStr = studyTimeLeft <= 0
+          ? '00:00'
+          : (elapsed95 < 35 ? `23:58` : `23:59`);
+        redrawStudyClock(clockStr);
+        if (studyTimeLeft <= 0) finishBoardingPass();
+
+        // Cozy Lo-Fi Midnight Acoustic Pluck Pulse
+        lofiClock += dt;
+        if (lofiClock >= (espressoFeverT > 0 ? 0.32 : 0.48)) {
+          lofiClock = 0;
+          playNote(LOFI_NOTES[lofiStep % 8], 0.18, 'sine', 0.045);
+          lofiStep++;
+        }
+
+        if (espressoFeverT > 0) {
+          espressoFeverT = Math.max(0, espressoFeverT - dt);
+          if (espressoFeverT === 0) syncHUD();
+        }
+        if (coffeeCooldown > 0) coffeeCooldown = Math.max(0, coffeeCooldown - dt);
+        if (bellCooldown > 0) bellCooldown = Math.max(0, bellCooldown - dt);
+      }
+
+      mugHalo.visible = coffeeCooldown <= 0 && !gameEnded;
+      mugHalo.scale.setScalar(1 + Math.sin(now * 0.008) * 0.1);
+      bellRing.visible = bellCooldown <= 0 && !gameEnded;
+      bellRing.scale.setScalar(1 + Math.cos(now * 0.008) * 0.08);
+
+      if (mergePreviewRing.visible) {
+        mergePreviewRing.scale.setScalar(1 + Math.sin(now * 0.012) * 0.12);
+      }
+
+      for (const item of dockSlots) {
+        if (!item || item === draggingDockItem) continue;
+        const sc = THREE.MathUtils.lerp(item.mesh.scale.x, 1.0, Math.min(1, dt * 10));
+        item.mesh.scale.setScalar(sc);
+        item.mesh.rotation.z = Math.sin(now * 0.003 + item.slotIdx) * 0.12;
+      }
+
+      for (let i = flyingTrophies.length - 1; i >= 0; i--) {
+        const ft = flyingTrophies[i];
+        ft.t = Math.min(1, ft.t + dt * 2.4);
+        const u = ft.t;
+        ft.mesh.position.set(
+          THREE.MathUtils.lerp(ft.sx, ft.tx, u),
+          THREE.MathUtils.lerp(ft.sy, ft.ty, u),
+          0.55 + Math.sin(u * Math.PI) * 1.6
+        );
+        ft.mesh.scale.setScalar(THREE.MathUtils.lerp(1.0, 0.72, u));
+        if (u >= 1) flyingTrophies.splice(i, 1);
+      }
+      for (const st of shelfTrophies) {
+        st.rotation.z += dt * 1.4;
+      }
+
+      for (let r = 0; r < gridRows; r++) {
+        for (let c = 0; c < gridCols; c++) {
+          const cell = gridCells[r]?.[c];
+          if (!cell) continue;
+          if (cell.isSouvenir) {
+            cell.mesh.rotation.z += dt * 1.25;
+          } else if (cell.isRock) {
+            const base = cellToWorld(r, c);
+            cell.mesh.position.x = base.x + Math.sin(now * 0.035 + r * 3 + c) * 0.035;
+          }
+        }
+      }
+
+      if (!gameEnded && interacted) {
+        rockSpawnTimer -= dt;
+        if (rockSpawnTimer <= 0) {
+          trySpawnStressRock();
+          rockSpawnTimer = 6.2;
+        }
+      }
+
+      if (lidCloseAnim > 0 && trunkLidPivot) {
+        lidCloseAnim = Math.min(1, lidCloseAnim + dt * 2.8);
+        trunkLidPivot.rotation.x = THREE.MathUtils.lerp(-0.92, -3.12, lidCloseAnim);
+      }
+
+      for (const sp of steamPuffs) {
+        sp.phase = (sp.phase + dt * 0.38) % 1;
+        sp.mesh.position.z = 0.75 + sp.phase * 1.65;
+        sp.mesh.position.x = 2.95 + Math.sin(sp.phase * Math.PI * 3 + now * 0.002) * 0.14;
+        sp.mesh.scale.setScalar(0.7 + sp.phase * 1.1);
+        sp.mesh.material.opacity = Math.sin(sp.phase * Math.PI) * 0.26;
+      }
+
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i];
+        s.life += dt;
+        if (s.life >= s.maxLife) {
+          scene.remove(s.mesh);
+          shards.splice(i, 1);
+          continue;
+        }
+        s.vz -= 12.0 * dt;
+        s.mesh.position.x += s.vx * dt;
+        s.mesh.position.y += s.vy * dt;
+        s.mesh.position.z = Math.max(0, s.mesh.position.z + s.vz * dt);
+        s.mesh.rotation.x += dt * 7;
+        s.mesh.rotation.y += dt * 6;
+        s.mesh.scale.setScalar(1 - s.life / s.maxLife);
+      }
+
+      if (camShake > 0.01) {
+        camera.position.set((Math.random() - 0.5) * camShake, baseCamY + (Math.random() - 0.5) * camShake * 0.5, baseCamZ);
+        camera.lookAt(0, 1.35, 0);
+        camShake *= Math.pow(0.015, dt);
+      }
+
+      if (toastTimer > 0) {
+        toastTimer -= dt;
+        if (toastTimer <= 0) toastEl.classList.remove('show');
+      }
+
+      if (useBloom) composer.render();
+      else renderer.render(scene, camera);
+    }
+
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
