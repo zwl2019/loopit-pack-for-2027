@@ -607,6 +607,16 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
     );
     shelfTrim.position.set(0, -0.46, 0.04);
     trophyShelf.add(shelfPlank, shelfTrim);
+    const shelfSlotDots = [];
+    for (let i = 0; i < 8; i++) {
+      const dot = new THREE.Mesh(
+        new THREE.CircleGeometry(0.14, 16),
+        new THREE.MeshBasicMaterial({ color: '#ffd86b', transparent: true, opacity: 0.28 })
+      );
+      dot.position.set(-2.65 + i * 0.76, -0.05, 0.13);
+      trophyShelf.add(dot);
+      shelfSlotDots.push(dot);
+    }
     scene.add(trophyShelf);
 
     // Interactive Coffee Mug Glow Ring (Tap for 6s 2X Espresso Rush!)
@@ -1198,7 +1208,8 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
         spawnDockItem(1, 'wild');
         showToast('★ 2027 WILDCARD STAMP UNLOCKED!');
       } else {
-        showToast(`2026 STRESS SHATTERED +${220 * mult}!`);
+        const farewells = ['BYE OVERTHINKING!', 'BYE 8AM ALARMS!', 'BYE BURNOUT!', 'BYE 1% BATTERY!', 'BYE MISSED FLIGHTS!', 'BYE 2026 STRESS!'];
+        showToast(`${farewells[rocksSmashed % farewells.length]} +${220 * mult}`);
       }
       trayHintEl.textContent = 'PAIR KEEPSAKES -> MERGE 2 SILVER SOUVENIRS FOR SHELF WONDERS!';
       syncHUD();
@@ -1709,6 +1720,7 @@ document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preven
         ft.mesh.scale.setScalar(THREE.MathUtils.lerp(1.0, 0.72, u));
         if (u >= 1) flyingTrophies.splice(i, 1);
       }
+      shelfSlotDots.forEach((d, idx) => { d.material.opacity = idx < shelfTrophies.length ? 0.95 : 0.25; });
       for (const st of shelfTrophies) {
         st.rotation.z += dt * 1.4;
       }
